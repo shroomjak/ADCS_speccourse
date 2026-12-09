@@ -293,7 +293,7 @@ def build(mode, a0, q0, w, speed=1.0, T=60.0):
                     f"{q[2]:+.3f}, {q[3]:+.3f})   |q| = {np.linalg.norm(q):+.3f}\n"
                     f"экв. Крылов: psi = {ang[0]:+7.2f}  theta = {ang[1]:+7.2f}  "
                     f"gamma = {ang[2]:+7.2f} град\n"
-                    f"омега (связ. СК) = ({wdeg[0]:+.2f}, {wdeg[1]:+.2f}, "
+                    f"omega (связ. СК) = ({wdeg[0]:+.2f}, {wdeg[1]:+.2f}, "
                     f"{wdeg[2]:+.2f}) град/с")
         else:
             ang = sim.a / DEG
@@ -301,7 +301,7 @@ def build(mode, a0, q0, w, speed=1.0, T=60.0):
             info = (f"t = {sim.t:7.2f} с\n"
                     f"psi = {ang[0]:+8.2f}   theta = {ang[1]:+8.2f}   "
                     f"{'phi' if mode == 1 else 'gamma'} = {ang[2]:+8.2f} град   {sing}\n"
-                    f"омега (связ. СК) = ({wdeg[0]:+.2f}, {wdeg[1]:+.2f}, "
+                    f"omega (связ. СК) = ({wdeg[0]:+.2f}, {wdeg[1]:+.2f}, "
                     f"{wdeg[2]:+.2f}) град/с")
         ax3d.set_title(info, fontsize=9, loc="left")
 
