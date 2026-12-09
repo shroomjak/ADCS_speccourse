@@ -229,13 +229,24 @@ def build(mode, a0, q0, w, speed=1.0, T=60.0):
 
     # правая колонка - графики
     axp = [fig.add_subplot(gs[i, 1]) for i in range(3)]
-    lines = [ax.plot([], [], lw=1.5)[0] for ax in axp]
+    # в режиме 3 на первом графике 4 кривые (компоненты q), на третьем 3 (углы);
+    # каждому графику нужен СВОЙ набор объектов Line2D - по одному на кривую
+    if mode == 3:
+        line_specs = [["q0", "q1", "q2", "q3"], [None], ["psi", "theta", "gamma"]]
+    else:
+        line_specs = [[None], [None], [None]]
+    lines = []
+    for ax, labs in zip(axp, line_specs):
+        group = [ax.plot([], [], lw=1.5, label=lab)[0] for lab in labs]
+        if labs[0] is not None:
+            ax.legend(fontsize=7, loc="best")
+        lines.append(group)
     if mode == 1:
         plines = ["psi, град\n(прецессия)", "theta, град\n(нутация)", "phi, град\n(собств. вращ.)"]
     elif mode == 2:
         plines = ["psi, град\n(курс)", "theta, град\n(тангаж)", "gamma, град\n(крен)"]
     else:
-        plines = ["компоненты q", "|q| - 1", "экв. углы Крылова,\nград"]
+        plines = ["компоненты q", "|q|", "экв. углы Крылова,\nград"]
 
     for ax, lab in zip(axp, plines):
         ax.grid(True)
@@ -279,7 +290,7 @@ def build(mode, a0, q0, w, speed=1.0, T=60.0):
             q = sim.q
             ang = krylov_from_dcm(C) / DEG
             info = (f"t = {sim.t:7.2f} с   q = ({q[0]:+.3f}, {q[1]:+.3f}, "
-                    f"{q[2]:+.3f}, {q[3]:+.3f})   |q|-1 = {np.linalg.norm(q)-1:+.1e}\n"
+                    f"{q[2]:+.3f}, {q[3]:+.3f})   |q| = {np.linalg.norm(q):+.3f}\n"
                     f"экв. Крылов: psi = {ang[0]:+7.2f}  theta = {ang[1]:+7.2f}  "
                     f"gamma = {ang[2]:+7.2f} град\n"
                     f"омега (связ. СК) = ({wdeg[0]:+.2f}, {wdeg[1]:+.2f}, "
@@ -298,17 +309,15 @@ def build(mode, a0, q0, w, speed=1.0, T=60.0):
         if mode == 3:
             Q = np.array(y_h)
             for i in range(4):
-                lines[0].set_data(t_h, Q[:, i])
-            lines[0].set_label("q"); axp[0].legend(["q0", "q1", "q2", "q3"], fontsize=7, loc="best")
-            lines[1].set_data(t_h, np.abs(np.linalg.norm(Q, axis=1) - 1.0))
+                lines[0][i].set_data(t_h, Q[:, i])
+            lines[1][0].set_data(t_h, np.abs(np.linalg.norm(Q, axis=1)))
             ang_k = np.array([krylov_from_dcm(dcm_from_quat(qq)) / DEG for qq in y_h])
             for i in range(3):
-                lines[2].set_data(t_h, ang_k[:, i])
-            axp[2].legend(["psi", "theta", "gamma"], fontsize=7, loc="best")
+                lines[2][i].set_data(t_h, ang_k[:, i])
         else:
             Y = np.array(y_h) / DEG
             for i in range(3):
-                lines[i].set_data(t_h, Y[:, i])
+                lines[i][0].set_data(t_h, Y[:, i])
         for ax in axp:
             ax.relim(); ax.autoscale_view()
 
