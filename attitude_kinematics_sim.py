@@ -206,7 +206,13 @@ def build(mode, a0, q0, w, speed=1.0, T=60.0):
     fig.suptitle("Кинематика связанной СК: " +
                  {1: "углы Эйлера (Z-X-Z)", 2: "углы Крылова (3-2-1)",
                   3: "кватернион"}[mode], fontsize=12)
-    ax3d = fig.add_subplot(1, 2, 1, projection="3d")
+
+    # Единая сетка 3x2: левая колонка целиком отдана 3D-полю, правая - трём графикам.
+    # tight_layout здесь не применяется: он некорректно раскладывает смешанную
+    # композицию из 3D-оси и 2D-осей, созданных в разных подсетках, и назначает
+    # одному из графиков позицию поверх 3D-поля.
+    gs = fig.add_gridspec(3, 2)
+    ax3d = fig.add_subplot(gs[:, 0], projection="3d")
     ax3d.set_xlim(-1.25, 1.25); ax3d.set_ylim(-1.25, 1.25); ax3d.set_zlim(-1.25, 1.25)
     ax3d.set_box_aspect((1, 1, 1))
     ax3d.set_xlabel("X"); ax3d.set_ylabel("Y"); ax3d.set_zlabel("Z")
@@ -222,7 +228,7 @@ def build(mode, a0, q0, w, speed=1.0, T=60.0):
     body_art = []
 
     # правая колонка - графики
-    axp = [fig.add_subplot(3, 2, 2 + i) for i in range(3)]
+    axp = [fig.add_subplot(gs[i, 1]) for i in range(3)]
     lines = [ax.plot([], [], lw=1.5)[0] for ax in axp]
     if mode == 1:
         plines = ["psi, град\n(прецессия)", "theta, град\n(нутация)", "phi, град\n(собств. вращ.)"]
@@ -234,7 +240,9 @@ def build(mode, a0, q0, w, speed=1.0, T=60.0):
     for ax, lab in zip(axp, plines):
         ax.grid(True)
         ax.set_ylabel(lab, fontsize=8)
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    # фиксированные поля вместо tight_layout - раскладка не зависит от версии matplotlib
+    fig.subplots_adjust(left=0.055, right=0.975, top=0.90, bottom=0.07,
+                        wspace=0.28, hspace=0.55)
 
     t_h = []
     y_h = []   # углы (рад) либо кватернион, по кадрам
