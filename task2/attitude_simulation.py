@@ -34,14 +34,18 @@ from attitude_math import (DEG, dcm_from_quat, dcm_euler, dcm_krylov, euler_rate
 
 J_TOTAL = np.array([3.0, 4.0, 5.0])         # главные моменты инерции системы, кг*м^2
 J_WHEEL = np.array([0.02, 0.02, 0.02])      # осевые моменты инерции маховиков, кг*м^2
-OMEGA0 = np.array([0.1, 0.05, 0.2])         # начальная угловая скорость корпуса, рад/с
-WHEEL_W0 = np.array([20.0, -10.0, 30.0])    # начальные скорости маховиков (отн. корпуса), рад/с
+OMEGA0 = np.array([0.0, 0.0, 0.0])         # начальная угловая скорость корпуса, рад/с
+WHEEL_W0 = np.array([0, 0.0, 0.0])    # начальные скорости маховиков (отн. корпуса), рад/с
 
 def wheel_accelerations(t):
     """Ускорения маховиков (u1, u2, u3), рад/с^2, по осям x, y, z связанной СК -
     явные функции времени моделирования. Задаются вручную здесь.
     Нулевое управление: return (0.0, 0.0, 0.0)."""
-    return (5.0*np.sin(0.3*t), 3.0*(t < 10.0), -4.0*(5.0 < t < 15.0))
+    return (
+        1.0,
+        1.0*np.sin(t),
+        0,
+    )
 
 H_STEP = 1e-3      # шаг интегрирования, с
 FRAME_DT = 0.02    # модельное время на один кадр анимации, с
@@ -216,8 +220,8 @@ def build_windows(q0, speed=1.0, T=60.0, omega0=OMEGA0, wheel_w0=WHEEL_W0,
                                       fontsize=11, fontweight="bold"))
         ax3d.set_title(
             f"t = {sim.t:7.2f} с   |q|-1 = {np.linalg.norm(sim.q)-1:+.1e}\n"
-            f"омега = ({sim.omega[0]:+.3f}, {sim.omega[1]:+.3f}, {sim.omega[2]:+.3f}) рад/с\n"
-            f"Омега маховиков = ({sim.wr[0]:+.1f}, {sim.wr[1]:+.1f}, {sim.wr[2]:+.1f}) рад/с",
+            f"omega = ({sim.omega[0]:+.3f}, {sim.omega[1]:+.3f}, {sim.omega[2]:+.3f}) рад/с\n"
+            f"omega маховиков = ({sim.wr[0]:+.1f}, {sim.wr[1]:+.1f}, {sim.wr[2]:+.1f}) рад/с",
             fontsize=9, loc="left")
 
         state["frame"] += 1
