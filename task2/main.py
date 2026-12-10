@@ -1,17 +1,16 @@
 # -*- coding: utf-8 -*-
 """
-Главная программа: CLI и сборка моделирования.
-
-Запросы: тип ориентации (1 - углы Эйлера, 2 - углы Крылова, 3 - кватернион),
-начальная ориентация (в терминах выбранного типа), коэффициент ускорения
-времени, длительность моделирования. Угловые ускорения и начальная угловая
-скорость задаются программно в attitude_simulation.py.
+Главная программа: CLI.
+Запрашивает тип задания начальной ориентации (1 - углы Эйлера, 2 - углы Крылова,
+3 - кватернион), саму ориентацию, коэффициент ускорения времени и длительность.
+Начальные угловые скорости, параметры системы и ускорения маховиков
+задаются программно в attitude_simulation.py.
 """
 import numpy as np
 import matplotlib.pyplot as plt
 
 from attitude_math import DEG, qmul, qz, qx, qy
-from attitude_simulation import build_animation
+from attitude_simulation import build_windows
 
 def read_floats(prompt, n):
     while True:
@@ -35,8 +34,8 @@ def read_mode():
         print("  Введите 1, 2 или 3.")
 
 def main():
-    print("=== Кинематика вращения связанной СК с заданными угловыми ускорениями ===")
-    print("Ускорения - функция angular_accelerations(t) в attitude_simulation.py.\n")
+    print("=== Динамика корпуса с маховиками: заданные ускорения маховиков ===")
+    print("Ускорения - функция wheel_accelerations(t) в attitude_simulation.py.\n")
     mode = read_mode()
     if mode == 1:
         a0 = read_floats("Начальные углы: psi theta phi [град]: ", 3) * DEG
@@ -47,11 +46,10 @@ def main():
     else:
         q0 = read_floats("Начальный кватернион: q0 q1 q2 q3: ", 4)
         q0 = q0 / np.linalg.norm(q0)
-    w0 = read_floats("Угловая скорость: wx wy wz [град/с]: ", 3) * DEG
     speed = float(input("Коэффициент ускорения времени (1 = реальное время): ") or 1)
     T = float(input("Длительность моделирования T [с]: ") or 60)
 
-    fig, ani, sim = build_animation(mode, q0=q0, w0=w0, speed=speed, T=T)
+    figs, ani, sim = build_windows(q0, speed=speed, T=T)
     plt.show()
 
 if __name__ == "__main__":
