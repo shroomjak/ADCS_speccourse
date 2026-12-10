@@ -27,7 +27,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
-from attitude_math import (DEG, dcm_from_quat, dcm_euler, dcm_krylov, euler_rates,
+from adcs_common.attitude_math import (DEG, dcm_from_quat, dcm_euler, dcm_krylov, euler_rates,
     krylov_rates, euler_from_dcm, krylov_from_dcm, align_2pi, in_band, quat_rates)
 
 # ------------------- параметры системы и начальные условия -------------------

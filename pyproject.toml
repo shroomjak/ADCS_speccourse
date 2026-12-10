@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "adcs-speccourse"
 version = "0.1.0"
@@ -8,3 +12,9 @@ dependencies = [
     "numpy",
     "matplotlib"
 ]
+
+[tool.setuptools]
+packages = ["adcs_common"]
+
+[tool.setuptools.package-dir]
+adcs_common = "common"

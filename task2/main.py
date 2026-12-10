@@ -9,7 +9,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from attitude_math import DEG, qmul, qz, qx, qy
+from adcs_common.attitude_math import DEG, qmul, qz, qx, qy
 from attitude_simulation import build_windows
 
 def read_floats(prompt, n):
